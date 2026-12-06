@@ -377,14 +377,7 @@ ns.On("UPDATE_MOUSEOVER_UNIT", function() Watch("mouseover") end)
 -- XP signal
 ------------------------------------------------------------------------------
 
-local function FormatToPattern(template)
-    local pattern = template:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
-    pattern = pattern:gsub("%%%%s", "(.-)")
-    pattern = pattern:gsub("%%%%d", "(%%d+)")
-    return "^" .. pattern
-end
-
-local XP_PATTERN = COMBATLOG_XPGAIN_FIRSTPERSON and FormatToPattern(COMBATLOG_XPGAIN_FIRSTPERSON)
+local XP_PATTERN = COMBATLOG_XPGAIN_FIRSTPERSON and (FrogLib.Util.Pattern(COMBATLOG_XPGAIN_FIRSTPERSON))
 
 ns.On("CHAT_MSG_COMBAT_XP_GAIN", function(message)
     if not XP_PATTERN or issecret(message) or not message then return end
@@ -478,10 +471,13 @@ end
 ns.On("LOOT_READY", OnLoot)
 ns.On("LOOT_OPENED", OnLoot)
 
--- Items you receive, for the daily log.
+-- Items you receive, for the daily log. Anchored at both ends, so a name with a full stop in it ("Mr. Pinchy")
+-- isn't cut short; the stacks ("x2") first.
 local LOOT_PATTERNS = {}
-for _, template in ipairs({ LOOT_ITEM_SELF, LOOT_ITEM_SELF_MULTIPLE, LOOT_ITEM_PUSHED_SELF, LOOT_ITEM_PUSHED_SELF_MULTIPLE }) do
-    if template then table.insert(LOOT_PATTERNS, FormatToPattern(template)) end
+local LOOT_TEMPLATES = { LOOT_ITEM_SELF_MULTIPLE, LOOT_ITEM_SELF,
+    LOOT_ITEM_PUSHED_SELF_MULTIPLE, LOOT_ITEM_PUSHED_SELF }
+for _, template in ipairs(LOOT_TEMPLATES) do
+    if template then table.insert(LOOT_PATTERNS, (FrogLib.Util.Pattern(template, true))) end
 end
 
 ns.On("CHAT_MSG_LOOT", function(message)

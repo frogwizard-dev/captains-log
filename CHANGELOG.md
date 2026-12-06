@@ -1,5 +1,10 @@
 # Captain's Log
 
+## 0.9.6
+
+- Items with a full stop in their name ("Mr. Pinchy") are logged again: the loot line was cut at the first full stop.
+- Shared code (FrogLib 1.24.0): the game's chat templates are read with FrogLib's Util.Pattern, where Captain's Log had two copies of its own.
+
 ## 0.9.5
 
 - Map pins are frames of the book's own on a layer over the map (FrogLib 1.13.0's MapPins, the way EllesmereUI draws its map markers), no longer the map's own pins in a pool of the book's: acquiring those ran the map's code from the book's, which left its state marked as the book's, and Blizzard's quest pins could then be blocked in combat. They look and click as before: left-click a dot to open its page, right-click to remove those pins (shift-right-click: all of the book's); hunting areas still let left-clicks through to the map.

@@ -8,18 +8,12 @@ local issecret = ns.issecret
 
 local Num, Str, Call = ns.PlainNumber, ns.PlainText, ns.Call
 
--- A game format string ("%s dies, you gain %d experience.", also "%2$s") as a Lua pattern, and
--- for each capture which of the format's arguments it is.
+-- A game format string ("%s dies, you gain %d experience.", also "%2$s") as a Lua pattern (FrogLib's), and
+-- for each capture which of the format's arguments it is (nil when they're in order).
 local function Pattern(template)
     if type(template) ~= "string" then return end
-    local order, count = {}, 0
-    local pattern = template:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
-    pattern = pattern:gsub("%%(%d*)%%?%$?([sd])", function(position, kind)
-        count = count + 1
-        order[#order + 1] = tonumber(position) or count
-        return kind == "d" and "(%d+)" or "(.-)"
-    end)
-    return { pat = "^" .. pattern .. "$", order = order, len = #template }
+    local pattern, order = FrogLib.Util.Pattern(template, true)
+    return { pat = pattern, order = order, len = #template }
 end
 
 -- Matches `text` against a pattern from Pattern(); returns the format's arguments in order.
@@ -27,8 +21,8 @@ local function Match(matcher, text)
     if not matcher then return end
     local captures = { text:match(matcher.pat) }
     if #captures == 0 then return end
-    local args = {}
-    for i, capture in ipairs(captures) do args[matcher.order[i]] = capture end
+    local args, order = {}, matcher.order
+    for i, capture in ipairs(captures) do args[order and order[i] or i] = capture end
     return args
 end
 
@@ -211,8 +205,10 @@ local XP_KILL = Patterns({
     "COMBATLOG_XPGAIN_FIRSTPERSON", "COMBATLOG_XPGAIN_FIRSTPERSON_GROUP", "COMBATLOG_XPGAIN_FIRSTPERSON_RAID",
 })
 local BONUS = { -- exhaustion strings that are a rested bonus (4 and 5 are a penalty)
-    COMBATLOG_XPGAIN_EXHAUSTION1 = true, COMBATLOG_XPGAIN_EXHAUSTION1_GROUP = true, COMBATLOG_XPGAIN_EXHAUSTION1_RAID = true,
-    COMBATLOG_XPGAIN_EXHAUSTION2 = true, COMBATLOG_XPGAIN_EXHAUSTION2_GROUP = true, COMBATLOG_XPGAIN_EXHAUSTION2_RAID = true,
+    COMBATLOG_XPGAIN_EXHAUSTION1 = true, COMBATLOG_XPGAIN_EXHAUSTION1_GROUP = true,
+    COMBATLOG_XPGAIN_EXHAUSTION1_RAID = true,
+    COMBATLOG_XPGAIN_EXHAUSTION2 = true, COMBATLOG_XPGAIN_EXHAUSTION2_GROUP = true,
+    COMBATLOG_XPGAIN_EXHAUSTION2_RAID = true,
 }
 -- Exploring: arg 1 the place, 2 the experience.
 local XP_EXPLORE = Patterns({ "ERR_ZONE_EXPLORED_XP" })
@@ -538,7 +534,8 @@ local function ScanGuild()
     elseif not name and guild then
         ns.Log("guild", { action = "leave", name = guild.name })
     elseif name and guild and rankIndex and guild.rankIndex and rankIndex ~= guild.rankIndex then
-        ns.Log("guild", { action = "rank", name = name, rank = rank, old = guild.rank, up = rankIndex < guild.rankIndex })
+        ns.Log("guild", { action = "rank", name = name, rank = rank, old = guild.rank,
+            up = rankIndex < guild.rankIndex })
     else
         if guild and rank then guild.rank, guild.rankIndex = rank, rankIndex or guild.rankIndex end
         return
