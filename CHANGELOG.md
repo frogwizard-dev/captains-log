@@ -1,5 +1,9 @@
 # Captain's Log
 
+## 0.9.7
+
+- **What's new box**: the first login after an update shows what changed since the version you last played, in a box you close with Escape (one box for every Frog Wizard addon that updated); with the gamepad interface on, one line in chat instead ("Captain's Log updated to 0.9.7 - what's new: /log"). Once an account, not on every character. The book has a new What's new bookmark: this version's notes on the left page, the two before on the right; its page in Options > AddOns shows this version's. Nothing on a new install, and in a fight it waits until it's over.
+
 ## 0.9.6
 
 - Items with a full stop in their name ("Mr. Pinchy") are logged again: the loot line was cut at the first full stop.

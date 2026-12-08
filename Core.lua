@@ -66,10 +66,15 @@ end
 frame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
         if ... ~= ADDON then return end
+        -- What's new is told once an account (the log is each character's): nothing on a new install. A character's log
+        -- from before there was an account table is no new install.
+        local fresh = CaptainsLogDB == nil and CaptainsLogAccount == nil
         CaptainsLogDB = CaptainsLogDB or {}
         CaptainsLogDB.probe = nil -- the old /log probe test's lines
         FrogLib.Util.CopyDefaults(ns.defaults, CaptainsLogDB)
         ns.db = CaptainsLogDB
+        CaptainsLogAccount = CaptainsLogAccount or {}
+        FrogLib.News.Add(ADDON, ns.news, CaptainsLogAccount, fresh, "/log")
     end
     if not ns.db then return end
     for _, handler in ipairs(handlers[event]) do

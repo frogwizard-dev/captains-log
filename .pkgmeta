@@ -1,13 +1,15 @@
 package-as: CaptainsLog
 
 manual-changelog:
-  filename: CHANGELOG.md
+  filename: RELEASE_NOTES.md
   markup-type: markdown
 
 # CurseForge refuses .bat files in an add-on, so the pictures set-up stays out of the package.
 ignore:
   - Images
   - Set up pictures.bat
+  - RELEASE_NOTES.md
+  - CHANGELOG.md
 
 externals:
   Libs/FrogLib:

@@ -879,4 +879,7 @@ ns.AddLocale("zhCN", {
     ["Captain's Log: play back your journey, day by day."] = "船长日志：逐日回放你的旅程。",
     ["Your route this day can be played back."] = "这一天的路线可以回放。",
     ["Plays this day back in the Journey window: your route, and where each thing in the log happened."] = "在旅程窗口中回放这一天：你的路线，以及日志中每件事发生的地点。",
+    ["What's new"] = "更新内容",
+    ["Version %s"] = "版本 %s",
+    ["Before that"] = "更早的版本",
 })
